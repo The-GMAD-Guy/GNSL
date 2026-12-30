@@ -1,0 +1,143 @@
+body {
+    background-color: #f4f0df;
+    background-image: url("background.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    font-family: "Comic Sans MS", cursive;
+    text-align: center;
+    margin: 0;
+    padding: 30px;
+}
+
+h1 {
+    color: green;
+    font-size: 45px;
+    text-decoration: underline;
+}
+
+h2 {
+    font-size: 30px;
+}
+
+#playerSelection {
+    margin: 20px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+select {
+    font-family: "Comic Sans MS", cursive;
+    font-size: 18px;
+    padding: 8px;
+    border: 3px solid black;
+    border-radius: 8px;
+}
+
+#diceBalance {
+    display: inline-block;
+    background-color: white;
+    border: 4px solid black;
+    border-radius: 12px;
+    padding: 12px 25px;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 15px;
+}
+
+/* DICE WHEEL */
+
+#wheelFrame {
+    width: 246px;
+    height: 246px;
+    margin: 25px auto;
+    border-radius: 50%;
+    box-shadow: 0 8px 0 #555;
+}
+
+#wheel {
+    width: 230px;
+    height: 230px;
+
+    background: conic-gradient(
+        #7aff52 0deg 90deg,
+        #e70e0e 90deg 180deg,
+        hsl(64, 100%, 44%) 180deg 270deg,
+        #2196f3 270deg 360deg
+    );
+
+    border: 8px solid black;
+    border-radius: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#wheelNumber {
+    width: 90px;
+    height: 90px;
+
+    background-color: white;
+    border: 5px solid black;
+    border-radius: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 45px;
+    font-weight: bold;
+}
+
+/* SPIN BUTTON */
+
+#spinButton {
+    background-color: #80ff80;
+    font-size: 28px;
+    padding: 15px 45px;
+    margin: 15px;
+}
+
+#spinButton:disabled {
+    background-color: gray;
+    cursor: not-allowed;
+}
+
+/* RESULTS */
+
+#result {
+    background-color: white;
+    border: 4px solid black;
+    border-radius: 12px;
+
+    max-width: 400px;
+    margin: 20px auto;
+    padding: 15px;
+
+    font-size: 22px;
+    font-weight: bold;
+}
+
+#spinsLeft {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 20px;
+}
+
+/* GENERAL BUTTONS */
+
+button {
+    font-family: "Comic Sans MS", cursive;
+    font-size: 20px;
+    font-weight: bold;
+
+    padding: 12px 25px;
+
+    border: 3px solid black;
+    border-radius: 10px;
+
+    cursor: pointer;
+}

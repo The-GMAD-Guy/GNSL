@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+
+ <html lang="en">
+ <head>
+    <link rel="stylesheet" href="fonts.css">
+&#x20;    <meta charset="UTF-8">
+&#x20;    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GMAD Shop</title>
+<link rel="stylesheet" href="shop.css">
+<script src="game.js" defer></script>
+<script src="music.js" defer></script>
+
+<style>
+    #loadingScreen {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #f4f0df;
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        font-family: "Comic Sans MS", cursive;
+        text-align: center;
+    }
+
+    #loadingScreen h1 {
+        font-size: 38px;
+    }
+
+    #loadingScreen p {
+        font-size: 22px;
+    }
+
+    #startGameButton {
+        background-color: #38d430;
+        color: black;
+        font-size: 24px;
+        font-family: "Comic Sans MS", cursive;
+        padding: 15px 35px;
+        border: 3px solid black;
+        border-radius: 12px;
+        cursor: pointer;
+        margin: 20px;
+    }
+
+    #startGameButton:hover {
+        transform: scale(1.05);
+    }
+
+    #vveSection {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin: 20px auto;
+        max-width: 1000px;
+    }
+</style>
+
+
+ </head>
+
+ <body>
+
+ <div id="loadingScreen">
+&#x20;    <h1>GMAD SNAKES & LADDERS </h1>
+&#x20;    <p>Preparing your game... </p>
+&#x20;    <h2>GET READY! </h2>
+&#x20;    <p id="loadingCountdown">3 </p>
+ </div>
+
+ <div id="welcomeMessage">
+&#x20;   Welcome to GMAD Snakes & Ladders!
+ </div>
+
+ <button id="playersButton" onclick="window .location.href='players.html'">
+&#x20;   PLAYERS
+ </button>
+
+ <div id="playerTallies">
+&#x20;    <div class="tally">PLAYER 1:  <span id="player1Dice">0 </span> 🎲 </div>
+&#x20;    <div class="tally">PLAYER 2:  <span id="player2Dice">0 </span> 🎲 </div>
+ </div>
+
+ <h1>GMAD SHOP </h1>
+
+ <!-- GENERAL SECTION -->
+
+ <h2>GENERAL </h2>
+
+ <div class="general-grid">
+
+<div class="ability-card">
+    <img src="General/Extra!.png" alt="Extra ability">
+    <div class="ability-name">EXTRA!</div>
+    <div class="ability-description">
+        Extra 4 Spaces For The Whole Match! Use It Carefully!
+    </div>
+    <div class="ability-price">5 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('EXTRA!', 5)">
+        EQUIP
+    </button>
+</div>
+
+<div class="ability-card">
+    <img src="General/SSSafe!.png" alt="SSSafe ability">
+    <div class="ability-name">SSSafe!</div>
+    <div class="ability-description">
+        Immune To Snakes When Activated!
+    </div>
+    <div class="ability-price">6 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('SSSafe!', 6)">
+        EQUIP
+    </button>
+</div>
+
+<div class="ability-card">
+    <img src="General/Nope!.png" alt="Nope ability">
+    <div class="ability-name">NOPE!</div>
+    <div class="ability-description">
+        Skip 2 Minigames, Choose Wisely!
+    </div>
+    <div class="ability-price">5 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('NOPE!', 5)">
+        EQUIP
+    </button>
+</div>
+
+<div class="ability-card">
+    <img src="General/Get Out!.png" alt="Get Out ability">
+    <div class="ability-name">GET OUT!</div>
+    <div class="ability-description">
+        Send A Player 2 Spaces Back When Next To You!
+    </div>
+    <div class="ability-price">7 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('GET OUT!', 7)">
+        EQUIP
+    </button>
+</div>
+
+
+ </div>
+
+ <!-- MORE SECTION -->
+
+ <h2>MORE </h2>
+
+ <div id="moreSection" class="general-grid">
+
+```
+<div class="ability-card">
+    <img src="More/POOF!.png" alt="POOF ability">
+    <div class="ability-name">POOF!</div>
+    <div class="ability-description">
+        When Your Opponent Lands Exactly 1 Square Away From You,
+        Send Them ALL The Way Back To Square 1!
+    </div>
+    <div class="ability-price">20 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('POOF!', 20)">
+        EQUIP
+    </button>
+</div>
+
+<div class="ability-card">
+    <img src="More/WAA!.png" alt="WAA ability">
+    <div class="ability-name">WAA!</div>
+    <div class="ability-description">
+        Gift This To Your Opponent! They Move 3 Spaces Less
+        On Every Roll For The Rest Of The Match!
+    </div>
+    <div class="ability-price">21 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('WAA!', 21)">
+        EQUIP
+    </button>
+</div>
+
+<div class="ability-card">
+    <img src="More/Oh Yeah.png" alt="Oh Yeah ability">
+    <div class="ability-name">OH YEAH!</div>
+    <div class="ability-description">
+        DOUBLE YOUR DICE ROLL! Twice The Roll, Twice The Fun!
+    </div>
+    <div class="ability-price">30 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('Oh Yeah', 30)">
+        EQUIP
+    </button>
+</div>
+
+<div class="ability-card">
+    <img src="More/Practically God.png" alt="Practically God ability">
+    <div class="ability-name">PRACTICALLY GOD</div>
+    <div class="ability-description">
+        Avoid EVERY Obstacle! Snakes, Minigames, And Everything
+        Else Cannot Stop You!
+    </div>
+    <div class="ability-price">100 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('Practically God', 100)">
+        EQUIP
+    </button>
+</div>
+
+
+ </div>
+
+ <!-- VVE SECTION -->
+
+ <h2>VVE! - VERY VERY EXPENSIVE </h2>
+
+ <div id="vveSection">
+
+<div class="ability-card">
+    <img src="VVE/VROOM!.png" alt="VROOM ability">
+    <div class="ability-name">VROOM!</div>
+    <div class="ability-description">
+        ZOOM AHEAD 50 SPACES! You Can Only Use This Once Per Match!
+    </div>
+    <div class="ability-price">200 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('VROOM!', 200)">
+        EQUIP
+    </button>
+</div>
+
+<div class="ability-card">
+    <img src="VVE/Ka-Ching!.png" alt="Ka-Ching ability">
+    <div class="ability-name">KA-CHING!</div>
+    <div class="ability-description">
+        TAKE ALL THE DICE FROM EVERY OTHER PLAYER!
+        THEIR DICE ARE NOW YOURS!
+    </div>
+    <div class="ability-price">400 Dice 🎲</div>
+    <button class="equip-button" onclick="equipItem('Ka-Ching!', 400)">
+        EQUIP
+    </button>
+</div>
+
+
+ </div>
+
+ <br>
+
+ <!-- START GAME -->
+
+ <button id="startGameButton" onclick="startGame()">
+&#x20;   START GAME
+ </button>
+
+ <br>
+
+ <!-- GAMBLING -->
+
+ <button onclick="window .location.href='gambling.html'" style="background-color: gold;">
+&#x20;   GAMBLING
+ </button>
+
+ <br>
+
+ <!-- CODES -->
+
+ <button onclick="window .location.href='codes.html'" style="background-color: #22B14C;">
+&#x20;   CODES
+ </button>
+
+ <br>
+
+ <button onclick="window .location.href='index.html'">     BACK TO MENU  </button>
+
+ <script>     function startGame() {         const button = document.getElementById("startGameButton");         const loadingScreen = document.getElementById("loadingScreen");         const countdown = document.getElementById("loadingCountdown");          button.disabled = true;          localStorage.setItem("startGameMusic", "true");          loadingScreen.style.display = "flex";          let seconds = 3;         countdown.textContent = seconds;          const timer = setInterval(function() {             seconds--;             countdown.textContent = seconds;              if (seconds <= 0) {                 clearInterval(timer);                 window .location.href = "board.html";             }         }, 1000);     }  </script>
+
+ </body>  </html>

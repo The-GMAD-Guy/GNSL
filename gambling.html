@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="fonts.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GMAD Gambling</title>
+
+    <link rel="stylesheet" href="gambling.css">
+    <script src="music.js" defer></script>
+</head>
+
+<body>
+
+    <h1>GMAD GAMBLING</h1>
+
+    <h2>THE DICE WHEEL</h2>
+
+    <div id="playerSelection">
+        <label for="activePlayer">Who's playing?</label>
+
+        <select id="activePlayer">
+            <option value="player1">PLAYER 1</option>
+            <option value="player2">PLAYER 2</option>
+        </select>
+    </div>
+
+    <div id="diceBalance">
+        DICE: <span id="diceCount">0</span> 🎲
+    </div>
+
+    <div id="wheelFrame">
+        <div id="wheel">
+            <div id="wheelNumber">?</div>
+        </div>
+    </div>
+
+    <button id="spinButton">
+        SPIN!
+    </button>
+
+    <div id="result">
+        Good luck!
+    </div>
+
+    <div id="spinsLeft">
+        Spins remaining: 2
+    </div>
+
+    <button onclick="window.location.href='shop.html'">
+        BACK TO SHOP
+    </button>
+
+    <script>
+
+        let spinsUsed = {
+            player1: 0,
+            player2: 0
+        };
+
+        let currentPlayer = "player1";
+        let isSpinning = false;
+
+        const activePlayer = document.getElementById("activePlayer");
+        const wheel = document.getElementById("wheel");
+        const wheelNumber = document.getElementById("wheelNumber");
+        const spinButton = document.getElementById("spinButton");
+        const result = document.getElementById("result");
+
+        function getDice(player) {
+            return Number(localStorage.getItem(player + "Dice")) || 0;
+        }
+
+        function setDice(player, amount) {
+            localStorage.setItem(player + "Dice", amount);
+        }
+
+        function updateDisplay() {
+
+            document.getElementById("diceCount").textContent =
+                getDice(currentPlayer);
+
+            document.getElementById("spinsLeft").textContent =
+                "Spins remaining: " + (2 - spinsUsed[currentPlayer]);
+
+            spinButton.disabled =
+                isSpinning || spinsUsed[currentPlayer] >= 2;
+        }
+
+        activePlayer.addEventListener("change", function() {
+
+            if (isSpinning) return;
+
+            currentPlayer = activePlayer.value;
+
+            wheelNumber.textContent = "?";
+            result.textContent = "Good luck!";
+
+            updateDisplay();
+        });
+
+        spinButton.addEventListener("click", spinWheel);
+
+        async function spinWheel() {
+
+            if (isSpinning || spinsUsed[currentPlayer] >= 2) {
+                return;
+            }
+
+            isSpinning = true;
+            activePlayer.disabled = true;
+
+            updateDisplay();
+
+            await performSpin();
+        }
+
+        async function performSpin() {
+
+            const number = Math.floor(Math.random() * 6) + 1;
+
+            result.textContent = "SPINNING...";
+
+            const animation = wheel.animate(
+                [
+                    { transform: "rotate(0deg)" },
+                    { transform: "rotate(1800deg)" }
+                ],
+                {
+                    duration: 5000,
+                    easing: "cubic-bezier(0.15, 0.65, 0.25, 1)",
+                    fill: "forwards"
+                }
+            );
+
+            await animation.finished;
+
+            wheel.style.transform = "rotate(0deg)";
+            animation.cancel();
+
+            wheelNumber.textContent = number;
+
+            let dice = getDice(currentPlayer);
+
+            if (number === 3) {
+
+                result.textContent = "3! FREE REROLL! 🎲";
+
+                await new Promise(resolve => setTimeout(resolve, 900));
+
+                await performSpin();
+
+                return;
+            }
+
+            spinsUsed[currentPlayer]++;
+
+            if (number <= 2) {
+
+                dice = Math.max(0, dice - 3);
+
+                result.textContent = "OH NO! You lost 3 dice!";
+
+            } else if (number === 4) {
+
+                dice += 5;
+
+                result.textContent = "NICE! You gained 5 dice!";
+
+            } else {
+
+                dice += 6;
+
+                result.textContent = "JACKPOT! You gained 6 dice!";
+
+            }
+
+            setDice(currentPlayer, dice);
+
+            isSpinning = false;
+            activePlayer.disabled = false;
+
+            updateDisplay();
+        }
+
+        updateDisplay();
+
+    </script>
+
+</body>
+</html>

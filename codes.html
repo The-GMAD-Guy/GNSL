@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="fonts.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GMAD Codes</title>
+
+    <script src="music.js" defer></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f4f0df;
+            font-family: "Comic Sans MS", cursive;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 45px;
+            margin-top: 35px;
+        }
+
+        #codeBox {
+            margin: 40px auto;
+            max-width: 450px;
+            padding: 25px;
+            background: white;
+            border: 4px solid black;
+            border-radius: 15px;
+        }
+
+        input {
+            width: 90%;
+            padding: 15px;
+            font-family: "Comic Sans MS", cursive;
+            font-size: 20px;
+            border: 3px solid black;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        button {
+            margin: 15px;
+            padding: 12px 25px;
+            font-family: "Comic Sans MS", cursive;
+            font-size: 20px;
+            border: 3px solid black;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        #redeemButton {
+            background: #38d430;
+        }
+
+        #backButton {
+            background: #ff5555;
+        }
+
+        #message {
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>CODES</h1>
+
+    <div id="codeBox">
+
+        <h2>ENTER CODE</h2>
+
+        <input
+            type="text"
+            id="codeInput"
+            placeholder="Enter your code..."
+            autocomplete="off"
+        >
+
+        <br>
+
+        <button id="redeemButton" onclick="redeemCode()">
+            REDEEM
+        </button>
+
+        <p id="message"></p>
+
+    </div>
+
+    <button id="backButton" onclick="window.location.href='shop.html'">
+        BACK TO SHOP
+    </button>
+
+    <script>
+
+        // ==================================
+        // GMAD CODES AND REWARDS
+        // ==================================
+
+        const codes = [
+            { code: "1314", reward: 30 },
+            { code: "FRIDGE", reward: 50 },
+            { code: "SUBSCRIBE TO THE GMAD GUY", reward: 60 },
+            { code: "OH NO ITS BOARD.HTML!!!", reward: 200 },
+            { code: "RIVERBANK", reward: 60 },
+            { code: "TURBOJET LAPTOP", reward: 90 },
+            { code: "THE TABLE", reward: 300 },
+            { code: "GNSL", reward: 400 },
+            { code: "JACKPOT", reward: 70 },
+            { code: "AI IS DUMB LMAO", reward: 80 },
+
+            // INFINITE DEVELOPER CODE
+            { code: "DEVELOPER", reward: 1000000 }
+        ];
+
+
+        // SECRET MESSAGE:
+        // This developer has spent an unreasonable amount
+        // of time making a virtual board game.
+        // Somehow, the FRIDGE is now part of the lore.
+        // I am concerned about the FRIDGE.
+
+
+        function redeemCode() {
+
+            const input = document.getElementById("codeInput")
+                .value.trim().toUpperCase();
+
+            const message = document.getElementById("message");
+
+            if (input === "") {
+                message.textContent = "PLEASE ENTER A CODE!";
+                return;
+            }
+
+
+            // FIND CODE
+
+            const foundCode = codes.find(
+                item => item.code === input
+            );
+
+            if (!foundCode) {
+                message.textContent = "INVALID CODE!";
+                return;
+            }
+
+
+            // CHECK REDEMPTION HISTORY
+
+            let redeemedCodes;
+
+            try {
+                redeemedCodes = JSON.parse(
+                    localStorage.getItem("redeemedCodes") || "[]"
+                );
+
+                if (!Array.isArray(redeemedCodes)) {
+                    redeemedCodes = [];
+                }
+
+            } catch (error) {
+                redeemedCodes = [];
+            }
+
+
+            const isDeveloperCode = foundCode.code === "DEVELOPER";
+
+
+            // NORMAL CODES CAN ONLY BE USED ONCE
+
+            if (
+                !isDeveloperCode &&
+                redeemedCodes.includes(foundCode.code)
+            ) {
+                message.textContent = "YOU ALREADY USED THIS CODE!";
+                return;
+            }
+
+
+            // ASK WHICH PLAYER RECEIVES THE DICE
+
+            const choice = prompt(
+                "WHO SHOULD RECEIVE THE REWARD?\n\n" +
+                "1 = PLAYER 1\n" +
+                "2 = PLAYER 2"
+            );
+
+            let player;
+
+            if (choice === "1") {
+                player = "player1";
+            } else if (choice === "2") {
+                player = "player2";
+            } else {
+                message.textContent = "REDEMPTION CANCELLED!";
+                return;
+            }
+
+
+            // GIVE DICE TO SELECTED PLAYER
+
+            const currentDice = Number(
+                localStorage.getItem(player + "Dice") || 0
+            );
+
+            const newDice = currentDice + foundCode.reward;
+
+            localStorage.setItem(
+                player + "Dice",
+                newDice
+            );
+
+
+            // SAVE NORMAL CODES AS REDEEMED
+
+            // DEVELOPER IS INFINITE!
+
+            if (!isDeveloperCode) {
+
+                redeemedCodes.push(foundCode.code);
+
+                localStorage.setItem(
+                    "redeemedCodes",
+                    JSON.stringify(redeemedCodes)
+                );
+
+            }
+
+
+            // SUCCESS MESSAGE
+
+            if (isDeveloperCode) {
+
+                message.textContent =
+                    "DEVELOPER CODE ACCEPTED! +" +
+                    foundCode.reward.toLocaleString() +
+                    " DICE FOR " + player.toUpperCase() + "!";
+
+            } else {
+
+                message.textContent =
+                    "CODE ACCEPTED! +" +
+                    foundCode.reward +
+                    " DICE FOR " + player.toUpperCase() + "!";
+
+            }
+
+
+            // CLEAR INPUT
+
+            document.getElementById("codeInput").value = "";
+
+        }
+
+    </script>
+
+</body>
+</html>

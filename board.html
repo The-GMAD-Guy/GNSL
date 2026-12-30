@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="fonts.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMAD Snakes & Ladders</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 15px;
+    background: #bdbdbd;
+    font-family: "Comic Sans MS", cursive;
+    text-align: center;
+    color: black;
+}
+
+h1 { margin: 5px; }
+
+body.developerMode #wheelFrame,
+body.developerMode #wheelPointer,
+body.developerMode #rollResult,
+body.developerMode #rollButton,
+body.developerMode #abilityButtons {
+    display: none !important;
+}
+
+.devPanel {
+    display: none;
+    background: #e5e5e5;
+    border: 2px solid #777;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 10px;
+    text-align: center;
+}
+
+body.developerMode .devPanel { display: block; }
+
+.devPanel h2 {
+    margin: 3px 0 10px;
+    font-size: 19px;
+}
+
+.devPanel button {
+    width: 100%;
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.devPanel input,
+.devPanel select {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+    border: 2px solid #777;
+    border-radius: 6px;
+    font: 15px "Comic Sans MS", cursive;
+}
+
+#devAbilityPanel { min-width: 210px; }
+
+body.developerMode #rightSide {
+    width: 230px;
+    min-width: 210px;
+}
+
+body.developerMode #leftSide { width: 230px; }
+
+#gameArea {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: nowrap;
+    margin-top: 15px;
+}
+
+#leftSide {
+    width: 230px;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+
+#status {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 5px;
+}
+
+#players {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.playerStatus {
+    background: white;
+    border: 2px solid black;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+#eventLog {
+    min-height: 100px;
+    padding: 10px;
+    background: white;
+    border: 2px solid black;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+/* BOARD */
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    width: min(650px, 95vw);
+    aspect-ratio: 1 / 1;
+    flex: 0 0 auto;
+    border: 4px solid black;
+    background: white;
+    position: relative;
+    isolation: isolate;
+}
+
+.square {
+    border: 1px solid #777;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    font-size: clamp(9px, 1.5vw, 15px);
+    padding: 2px;
+    overflow: visible;
+    background: transparent;
+}
+
+.square::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.square:nth-child(4n)::before { background: #fffef5; }
+.square:nth-child(4n + 1)::before { background: #f5fff5; }
+.square:nth-child(4n + 2)::before { background: #f5f9ff; }
+.square:nth-child(4n + 3)::before { background: #fff5f5; }
+
+.square > span:first-child {
+    position: relative;
+    z-index: 2;
+}
+
+.eventLabel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.eventArt {
+    width: 88%;
+    height: 88%;
+    object-fit: contain;
+}
+
+/* CONNECTING ARTWORK */
+
+.boardArtworkLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.boardArtwork {
+    position: absolute;
+    display: block;
+    object-fit: contain;
+    transform-origin: center center;
+    pointer-events: none;
+}
+
+/* PLAYER TOKENS */
+
+.tokens {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    gap: 1px;
+    z-index: 3;
+}
+
+.tokens img {
+    width: clamp(15px, 3vw, 32px);
+    height: clamp(15px, 3vw, 32px);
+    object-fit: contain;
+    animation: none;
+}
+
+.tokens img.hop {
+    animation: squareHop 0.25s ease-in-out;
+}
+
+@keyframes squareHop {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-13px) scale(1.1); }
+    70% { transform: translateY(0) scale(0.95); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+/* MAGIC WHEEL */
+
+#rightSide {
+    width: 220px;
+    min-width: 200px;
+    flex: 0 0 auto;
+}
+
+#wheelFrame {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    padding: 7px;
+    background: #333;
+    box-shadow: 0 5px 10px #555;
+    margin: auto;
+}
+
+#wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 4px solid black;
+    background: conic-gradient(
+        #7aff52 0deg 60deg,
+        #e70e0e 60deg 120deg,
+        #2196f3 120deg 180deg,
+        #fff000 180deg 240deg,
+        #7aff52 240deg 300deg,
+        #e70e0e 300deg 360deg
+    );
+    position: relative;
+}
+
+#wheelNumbers {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+#wheelNumbers span { position: absolute; }
+#wheelNumbers span:nth-child(1) { top: 10%; left: 48%; }
+#wheelNumbers span:nth-child(2) { top: 27%; right: 15%; }
+#wheelNumbers span:nth-child(3) { bottom: 23%; right: 15%; }
+#wheelNumbers span:nth-child(4) { bottom: 10%; left: 48%; }
+#wheelNumbers span:nth-child(5) { bottom: 23%; left: 15%; }
+#wheelNumbers span:nth-child(6) { top: 27%; left: 15%; }
+
+#wheelPointer {
+    font-size: 35px;
+    margin-bottom: -5px;
+}
+
+button {
+    font-family: "Comic Sans MS", cursive;
+    font-size: 16px;
+    padding: 10px 15px;
+    margin: 6px;
+    border: 2px solid black;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#rollButton { background: #7aff52; }
+
+#abilityButtons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* EVENT WINDOW */
+
+#eventPanel {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+#eventBox {
+    background: white;
+    border: 4px solid black;
+    border-radius: 15px;
+    padding: 20px;
+    max-width: 450px;
+    width: 100%;
+}
+
+#eventBox h2 { margin-top: 0; }
+#eventChoices button { min-width: 100px; }
+
+/* VICTORY */
+
+#victory {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000c;
+    color: white;
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+#victory h1 { font-size: clamp(30px, 7vw, 60px); }
+#victory button { font-size: 20px; }
+
+/* SMALLER SCREENS */
+
+@media (max-width: 1150px) {
+    #gameArea { flex-wrap: wrap; }
+
+    #leftSide {
+        width: min(650px, 95vw);
+        order: 2;
+    }
+
+    #board { order: 1; }
+    #rightSide { order: 3; }
+
+    #players {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>GMAD SNAKES & LADDERS</h1>
+
+<div id="gameArea">
+
+    <div id="leftSide">
+        <div id="status">PLAYER 1'S TURN</div>
+
+        <div id="players">
+            <div class="playerStatus" id="p1Status">PLAYER 1: 0</div>
+            <div class="playerStatus" id="p2Status">PLAYER 2: 0</div>
+        </div>
+
+        <div id="eventLog">Welcome to GMAD Snakes & Ladders!</div>
+
+        <div class="devPanel" id="devTeleportPanel">
+            <h2>TELEPORT CONTROLS</h2>
+            <label for="devTeleportNumber">Square number (1–100)</label>
+            <input id="devTeleportNumber" type="number" min="1" max="100" placeholder="Enter square">
+
+            <button onclick="devTeleport('player1')">TELEPORT PLAYER 1</button>
+            <button onclick="devTeleport('player2')">TELEPORT PLAYER 2</button>
+        </div>
+    </div>
+
+    <div id="board"></div>
+
+    <div id="rightSide">
+
+        <div class="devPanel" id="devAbilityPanel">
+            <h2>ABILITY TESTING</h2>
+
+            <select id="devTargetPlayer">
+                <option value="player1">PLAYER 1</option>
+                <option value="player2">PLAYER 2</option>
+            </select>
+
+            <button onclick="devTestAbility('extra')">TEST EXTRA!</button>
+            <button onclick="devTestAbility('safe')">TEST SSSafe!</button>
+            <button onclick="devTestAbility('nope')">TEST NOPE!</button>
+            <button onclick="devTestAbility('getout')">TEST GET OUT!</button>
+            <button onclick="devTestAbility('poof')">TEST POOF!</button>
+            <button onclick="devTestAbility('waa')">TEST WAA!</button>
+            <button onclick="devTestAbility('ohyeah')">TEST OH YEAH!</button>
+            <button onclick="devTestAbility('god')">TEST PRACTICALLY GOD</button>
+            <button onclick="devTestAbility('snake')">FORCE A SNAKE</button>
+            <button onclick="devTestAbility('ladder')">FORCE A LADDER</button>
+        </div>
+
+        <h2>MAGIC WHEEL</h2>
+        <div id="wheelPointer">▼</div>
+
+        <div id="wheelFrame">
+            <div id="wheel">
+                <div id="wheelNumbers">
+                    <span>1</span><span>2</span><span>3</span>
+                    <span>4</span><span>5</span><span>6</span>
+                </div>
+            </div>
+        </div>
+
+        <h2 id="rollResult">READY?</h2>
+        <button id="rollButton" onclick="rollWheel()">SPIN THE WHEEL!</button>
+        <div id="abilityButtons"></div>
+    </div>
+</div>
+
+<div id="eventPanel">
+    <div id="eventBox">
+        <h2 id="eventTitle">EVENT!</h2>
+        <p id="eventDescription"></p>
+        <div id="eventChoices"></div>
+    </div>
+</div>
+
+<div id="victory">
+    <h1 id="winnerText">PLAYER 1 WINS!</h1>
+    <button onclick="backToShop()">BACK TO SHOP</button>
+    <button onclick="rematch()">REMATCH</button>
+</div>
+
+<audio id="gameMusic" src="pulp-gadget.mp3" preload="auto"></audio>
+<audio id="victoryMusic" src="victory.mp3" preload="auto"></audio>
+
+<script>
+
+/* GAME VARIABLES */
+
+const isDeveloperMode =
+    new URLSearchParams(window.location.search).get("dev") === "1";
+
+if (isDeveloperMode) {
+    document.body.classList.add("developerMode");
+}
+
+let positions = { player1: 0, player2: 0 };
+let currentPlayer = "player1";
+let gameOver = false;
+let spinning = false;
+let moving = false;
+let lastRoll = 0;
+let wheelRotation = 0;
+
+let snakes = {};
+let ladders = {};
+let minigames = {};
+let bananas = {};
+
+let minigamesSkipped = { player1: 0, player2: 0 };
+let getOutUsed = { player1: false, player2: false };
+
+// VVE items: purchased inventory stays saved; these flags reset each match.
+let vroomItems = {
+    player1: hasItem("player1", "VROOM!"),
+    player2: hasItem("player2", "VROOM!")
+};
+let vroomUsed = { player1: false, player2: false };
+
+let kaChingItems = {
+    player1: hasItem("player1", "Ka-Ching!"),
+    player2: hasItem("player2", "Ka-Ching!")
+};
+let kaChingUsed = { player1: false, player2: false };
+
+// These abilities last for the current match.
+let poofItems = { player1: false, player2: false };
+let waaItems = { player1: false, player2: false };
+let ohYeahItems = { player1: false, player2: false };
+let poofUsed = { player1: false, player2: false };
+
+// Practically God is the special two-match ability.
+let practicalGodItems = { player1: false, player2: false };
+
+let safeItems = {
+    player1: hasItem("player1", "SSSafe!"),
+    player2: hasItem("player2", "SSSafe!")
+};
+
+let nopeItems = {
+    player1: hasItem("player1", "NOPE!"),
+    player2: hasItem("player2", "NOPE!")
+};
+
+let getOutItems = {
+    player1: hasItem("player1", "GET OUT!"),
+    player2: hasItem("player2", "GET OUT!")
+};
+
+let extraItems = {
+    player1: hasItem("player1", "EXTRA!"),
+    player2: hasItem("player2", "EXTRA!")
+};
+
+const board = document.getElementById("board");
+const wheel = document.getElementById("wheel");
+const rollButton = document.getElementById("rollButton");
+
+const playerNames = {
+    player1: "PLAYER 1",
+    player2: "PLAYER 2"
+};
+
+/* INVENTORY */
+
+function hasItem(player, item) {
+    try {
+        const items = JSON.parse(localStorage.getItem(player + "Items")) || [];
+        return items.includes(item);
+    } catch {
+        return false;
+    }
+}
+
+/* RANDOM NUMBERS */
+
+function randomNumber(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/* RANDOM BOARD EVENTS */
+
+function generateEvents() {
+    snakes = {};
+    ladders = {};
+    minigames = {};
+    bananas = {};
+
+    const usedSquares = new Set();
+
+    function getAvailableSquare() {
+        const available = [];
+
+        for (let i = 2; i <= 99; i++) {
+            if (!usedSquares.has(i)) available.push(i);
+        }
+
+        if (available.length === 0) return null;
+
+        return available[randomNumber(0, available.length - 1)];
+    }
+        const snakeCount = randomNumber(1, 20);
+    const ladderCount = randomNumber(1, 20);
+    const minigameCount = randomNumber(1, 50);
+
+    for (let i = 0; i < snakeCount; i++) {
+        const head = getAvailableSquare();
+        if (head === null) break;
+        snakes[head] = randomNumber(1, head - 1);
+    }
+
+    for (let i = 0; i < ladderCount; i++) {
+        const bottom = getAvailableSquare();
+        if (bottom === null) break;
+        ladders[bottom] = randomNumber(bottom + 1, 100);
+    }
+
+    const minigameTypes = [
+        "luckySix", "bounceTrap", "gamble", "truthDare",
+        "backSix", "choiceDoom", "trapChain", "backToTrap"
+    ];
+
+    for (let i = 0; i < minigameCount; i++) {
+        const square = getAvailableSquare();
+        if (square === null) break;
+
+        minigames[square] =
+            minigameTypes[randomNumber(0, minigameTypes.length - 1)];
+    }
+
+    const bananaSquare = getAvailableSquare();
+    if (bananaSquare !== null) bananas[bananaSquare] = true;
+
+    document.getElementById("eventLog").textContent =
+        "NEW BOARD! " + snakeCount + " snakes, " +
+        ladderCount + " ladders, " + minigameCount +
+        " minigames, AND 1 BANANA!"; }
+
+
+/* =========================================
+   CONNECTING ARTWORK
+========================================= */
+
+function getSquareCenter(number) {
+    const square = document.getElementById("square" + number);
+    if (!square) return null;
+
+    const boardRect = board.getBoundingClientRect();
+    const rect = square.getBoundingClientRect();
+
+    return {
+        x: rect.left + rect.width / 2 - boardRect.left,
+        y: rect.top + rect.height / 2 - boardRect.top
+    };
+}
+
+function drawArtworkSegment(
+    x1, y1, x2, y2,
+    imagePath, thickness, artworkLayer,
+    reverseDirection = false
+) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+
+    const distance = Math.hypot(dx, dy);
+
+    let angle = Math.atan2(dy, dx) * 180 / Math.PI - 90;
+
+    if (reverseDirection) angle += 180;
+
+    const image = document.createElement("img");
+
+    image.src = imagePath;
+    image.className = "boardArtwork";
+    image.alt = "Board artwork";
+    image.draggable = false;
+
+    image.style.width = thickness + "px";
+    image.style.height = distance + "px";
+    image.style.left = ((x1 + x2) / 2) + "px";
+    image.style.top = ((y1 + y2) / 2) + "px";
+
+    image.style.transform =
+        "translate(-50%, -50%) rotate(" + angle + "deg)";
+
+    artworkLayer.appendChild(image);
+}
+
+/*
+   LONG SNAKES:
+   Short snakes use one image.
+   Longer snakes use TWO angled sections.
+   The two sections meet at a bend point.
+*/
+
+function drawBentSnake(head, tail, imagePath, thickness, artworkLayer) {
+    const start = getSquareCenter(head);
+    const end = getSquareCenter(tail);
+
+    if (!start || !end) return;
+
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const distance = Math.hypot(dx, dy);
+
+    // Short snakes stay as one piece.
+    if (distance < board.clientWidth * 0.30) {
+        drawArtworkSegment(
+            start.x, start.y,
+            end.x, end.y,
+            imagePath, thickness, artworkLayer
+        );
+        return;
+    }
+
+    // Find the midpoint.
+    const midX = (start.x + end.x) / 2;
+    const midY = (start.y + end.y) / 2;
+
+    // Create a sideways bend.
+    const bendSize = Math.min(
+        distance * 0.22,
+        board.clientWidth * 0.13
+    );
+
+    // Perpendicular direction to the snake's path.
+    const perpendicularX = -dy / distance;
+    const perpendicularY = dx / distance;
+
+    // Alternate bend direction based on the square number.
+    const bendDirection = head % 2 === 0 ? 1 : -1;
+
+    const bendX = midX + perpendicularX * bendSize * bendDirection;
+    const bendY = midY + perpendicularY * bendSize * bendDirection;
+
+    // First section: head to bend.
+    drawArtworkSegment(
+        start.x, start.y,
+        bendX, bendY,
+        imagePath, thickness, artworkLayer
+    );
+
+    // Second section: bend to tail.
+    drawArtworkSegment(
+        bendX, bendY,
+        end.x, end.y,
+        imagePath, thickness, artworkLayer
+    );
+}
+
+function drawConnectingArtwork(
+    start, destination, imagePath,
+    thickness, artworkLayer, reverseDirection = false
+) {
+    const a = getSquareCenter(start);
+    const b = getSquareCenter(destination);
+
+    if (!a || !b) return;
+
+    drawArtworkSegment(
+        a.x, a.y,
+        b.x, b.y,
+        imagePath, thickness, artworkLayer,
+        reverseDirection
+    );
+}
+
+/* DRAW THE BOARD */
+
+function drawBoard() {
+    board.innerHTML = "";
+
+    for (let number = 91; number >= 1; number -= 10) {
+        for (
+            let squareNumber = number;
+            squareNumber < number + 10;
+            squareNumber++
+        ) {
+            const square = document.createElement("div");
+
+            square.className = "square";
+            square.id = "square" + squareNumber;
+
+            const numberLabel = document.createElement("span");
+            numberLabel.textContent = squareNumber;
+            square.appendChild(numberLabel);
+
+            const eventLabel = document.createElement("span");
+            eventLabel.className = "eventLabel";
+
+            if (bananas[squareNumber]) {
+                const banana = document.createElement("img");
+                banana.src = "snakesandladdrs/banana.png";
+                banana.alt = "Banana";
+                banana.className = "eventArt";
+                eventLabel.appendChild(banana);
+            } else if (minigames[squareNumber]) {
+                eventLabel.textContent = "🎮";
+            }
+
+            square.appendChild(eventLabel);
+
+            const tokens = document.createElement("div");
+            tokens.className = "tokens";
+            tokens.id = "tokens" + squareNumber;
+            square.appendChild(tokens);
+
+            board.appendChild(square);
+        }
+    }
+
+    const artworkLayer = document.createElement("div");
+    artworkLayer.className = "boardArtworkLayer";
+    board.appendChild(artworkLayer);
+
+    // Draw snakes.
+    for (const head in snakes) {
+        const snakeImages = [
+            "snakesandladdrs/snake1.png",
+            "snakesandladdrs/snake2.png"
+        ];
+
+        const image =
+            snakeImages[randomNumber(0, snakeImages.length - 1)];
+
+        drawBentSnake(
+            Number(head),
+            Number(snakes[head]),
+            image,
+            board.clientWidth * 0.14,
+            artworkLayer
+        );
+    }
+
+    // Draw ladders.
+    for (const bottom in ladders) {
+        const ladderImages = [
+            "snakesandladdrs/ladder1.png",
+            "snakesandladdrs/ladder2.png"
+        ];
+
+        const image =
+            ladderImages[randomNumber(0, ladderImages.length - 1)];
+
+        drawConnectingArtwork(
+            Number(bottom),
+            Number(ladders[bottom]),
+            image,
+            board.clientWidth * 0.14,
+            artworkLayer,
+            true
+        );
+    }
+
+    updateTokens();
+}
+
+/* PLAYER TOKENS */
+
+function updateTokens(animatePlayer = null) {
+    document.querySelectorAll(".tokens").forEach(function(tokenBox) {
+        tokenBox.innerHTML = "";
+    });
+
+    for (const player of ["player1", "player2"]) {
+        const position = positions[player];
+
+        if (position <= 0 || position > 100) continue;
+
+        const tokenBox = document.getElementById("tokens" + position);
+        if (!tokenBox) continue;
+            const image = document.createElement("img");
+
+        image.src = player === "player1" ? "p1.png" : "p2.png";
+        image.alt = playerNames[player];
+
+        if (player === animatePlayer) image.classList.add("hop");
+
+        tokenBox.appendChild(image);
+    }
+
+    document.getElementById("p1Status").textContent =
+        "PLAYER 1: " + positions.player1;
+
+    document.getElementById("p2Status").textContent =
+        "PLAYER 2: " + positions.player2;
+
+    updateGetOutButton();
+}
+
+/* TURN SYSTEM */
+
+function updateTurn() {
+    document.getElementById("status").textContent =
+        playerNames[currentPlayer] + "'S TURN";
+
+    updateAbilityButtons();
+}
+
+function nextTurn() {
+    if (gameOver) return;
+
+    currentPlayer =
+        currentPlayer === "player1" ? "player2" : "player1";
+
+    updateTurn();
+}
+
+/* MAGIC WHEEL */
+
+function rollWheel() {
+    if (gameOver || spinning || moving) return;
+
+    spinning = true;
+    rollButton.disabled = true;
+
+    const result = randomNumber(1, 6);
+    const opponent = currentPlayer === "player1" ? "player2" : "player1";
+    let effectiveRoll = result;
+
+    // Oh Yeah! doubles your roll. WAA! subtracts 3 from the opponent's roll.
+    if (ohYeahItems[currentPlayer]) effectiveRoll *= 2;
+    if (waaItems[opponent] && !practicalGodItems[currentPlayer]) {
+        effectiveRoll = Math.max(0, effectiveRoll - 3);
+    }
+
+    lastRoll = effectiveRoll;
+
+    const sectorCentre = (result - 1) * 60 + 30;
+    const targetAngle = (360 - sectorCentre) % 360;
+
+    const currentAngle = ((wheelRotation % 360) + 360) % 360;
+
+    const rotationDifference =
+        (targetAngle - currentAngle + 360) % 360;
+
+    wheelRotation +=
+        randomNumber(5, 9) * 360 + rotationDifference;
+
+    wheel.style.transition =
+        "transform 5s cubic-bezier(.15,.7,.15,1)";
+
+    wheel.style.transform = "rotate(" + wheelRotation + "deg)";
+
+    document.getElementById("rollResult").textContent = "SPINNING!";
+
+    setTimeout(function() {
+        spinning = false;
+
+        document.getElementById("rollResult").textContent =
+            effectiveRoll === result
+                ? "YOU ROLLED: " + result
+                : "YOU ROLLED: " + result + " → " + effectiveRoll;
+
+        movePlayer(effectiveRoll);
+    }, 5000);
+}
+
+/* SQUARE-BY-SQUARE HOPPING */
+
+function wait(milliseconds) {
+    return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
+
+async function movePlayer(amount) {
+    if (moving || gameOver) return;
+
+    moving = true;
+    const player = currentPlayer;
+
+    for (let i = 0; i < amount; i++) {
+        positions[player]++;
+        updateTokens(player);
+
+        document.getElementById("eventLog").textContent =
+            playerNames[player] + " is hopping... " + positions[player];
+
+        if (positions[player] >= 100) {
+            moving = false;
+            showVictory(player);
+            return;
+        }
+
+        await wait(250);
+    }
+
+    moving = false;
+
+    await offerExtraAfterMove(player);
+
+    if (gameOver) return;
+
+    await offerVroomAfterMove(player);
+
+    if (gameOver) return;
+
+    if (checkPoof(player)) {
+        finishMove();
+        return;
+    }
+
+    resolveSquare();
+}
+
+async function offerExtraAfterMove(player) {
+    if (
+        isDeveloperMode ||
+        !extraItems[player] ||
+        positions[player] >= 100
+    ) return;
+
+    const useExtra = confirm(
+        playerNames[player] +
+        " finished the normal move!\n\n" +
+        "Do you want to use EXTRA! and move 4 more spaces?"
+    );
+
+    if (!useExtra) return;
+
+    await moveAbilitySpaces(player, 4, "EXTRA!");
+}
+
+async function offerVroomAfterMove(player) {
+    if (
+        isDeveloperMode ||
+        !vroomItems[player] ||
+        vroomUsed[player] ||
+        positions[player] >= 100
+    ) return;
+
+    const useVroom = confirm(
+        playerNames[player] +
+        " finished moving!\n\n" +
+        "USE VROOM! TO ZOOM AHEAD 50 SPACES?\n\n" +
+        "YOU CAN ONLY USE IT ONCE PER MATCH!"
+    );
+
+    if (!useVroom) return;
+
+    // Mark it used immediately so it cannot be activated twice.
+    vroomUsed[player] = true;
+    await moveAbilitySpaces(player, 50, "VROOM!");
+}
+
+async function moveAbilitySpaces(player, amount, itemName) {
+    moving = true;
+
+    for (let i = 0; i < amount; i++) {
+        positions[player]++;
+        updateTokens(player);
+
+        document.getElementById("eventLog").textContent =
+            playerNames[player] + " is using " +
+            itemName + "! " + positions[player];
+
+        if (positions[player] >= 100) {
+            moving = false;
+            showVictory(player);
+            return;
+        }
+
+        await wait(250);
+    }
+
+    moving = false;
+}
+
+/* POOF! */
+
+function checkPoof(movingPlayer) {
+    const owner = movingPlayer === "player1" ? "player2" : "player1";
+
+    if (
+        poofItems[owner] &&
+        !practicalGodItems[movingPlayer] &&
+        positions[owner] > 0 &&
+        Math.abs(positions[movingPlayer] - positions[owner]) === 1
+    ) {
+        positions[movingPlayer] = 1;
+        updateTokens();
+        document.getElementById("eventLog").textContent =
+            "POOF! " + playerNames[movingPlayer] +
+            " landed next to " + playerNames[owner] +
+            " and was sent back to square 1!";
+        return true;
+    }
+
+    return false;
+}
+
+/* RESOLVE SQUARE */
+
+function resolveSquare() {
+    updateGetOutButton();
+
+    const player = currentPlayer;
+    const position = positions[player];
+
+    if (position >= 100) {
+        showVictory(player);
+        return;
+    }
+
+    // Practically God! blocks harmful events for its remaining matches.
+    if (practicalGodItems[player]) {
+        if (snakes[position] || minigames[position]) {
+            document.getElementById("eventLog").textContent =
+                playerNames[player] + " is protected by PRACTICALLY GOD!";
+            finishMove();
+            return;
+        }
+    }
+
+    if (bananas[position]) {
+        const boost = randomNumber(3, 8);
+
+        positions[player] = Math.min(100, position + boost);
+
+        document.getElementById("eventLog").textContent =
+            "BANANA SLIP! " + playerNames[player] +
+            " slid FORWARD " + boost + " spaces!";
+
+        updateTokens();
+
+        if (positions[player] >= 100) showVictory(player);
+        else finishMove();
+
+        return;
+    }
+
+    if (snakes[position]) {
+        if (safeItems[player]) {
+            document.getElementById("eventLog").textContent =
+                playerNames[player] + " avoided a snake with SSSafe!";
+        } else {
+            positions[player] = snakes[position];
+
+            document.getElementById("eventLog").textContent =
+                playerNames[player] + " got bitten by a snake!";
+
+            updateTokens();
+        }
+
+        finishMove();
+        return;
+    }
+
+    if (ladders[position]) {
+        positions[player] = ladders[position];
+
+        document.getElementById("eventLog").textContent =
+            playerNames[player] + " climbed a ladder!";
+
+        updateTokens();
+
+        if (positions[player] >= 100) {
+            showVictory(player);
+            return;
+        }
+
+        finishMove();
+        return;
+    }
+
+    if (minigames[position]) {
+        if (
+            nopeItems[player] &&
+            minigamesSkipped[player] < 2
+        ) {
+            if (confirm("Use NOPE! to skip this minigame?")) {
+                minigamesSkipped[player]++;
+
+                document.getElementById("eventLog").textContent =
+                    playerNames[player] + " skipped a minigame with NOPE!";
+
+                finishMove();
+                return;
+            }
+        }
+
+        startMinigame(minigames[position]);
+        return;
+    }
+
+    finishMove();
+}
+
+/* EVENT WINDOW */
+function openEvent(title, description, buttons) {
+    document.getElementById("eventTitle").textContent = title;
+    document.getElementById("eventDescription").textContent = description;
+
+    const choices = document.getElementById("eventChoices");
+    choices.innerHTML = "";
+
+    buttons.forEach(function(button) {
+        const element = document.createElement("button");
+        element.textContent = button.text;
+        element.onclick = button.action;
+        choices.appendChild(element);
+    });
+
+    document.getElementById("eventPanel").style.display = "flex";
+}
+
+function closeEvent() {
+    document.getElementById("eventPanel").style.display = "none";
+}
+
+/* MINIGAME SELECTOR */
+
+function startMinigame(type) {
+    if (type === "luckySix") luckySix(13);
+    else if (type === "bounceTrap") bounceTrap();
+    else if (type === "gamble") gambleTime();
+    else if (type === "truthDare") truthOrDare();
+    else if (type === "backSix") moveBack(6);
+    else if (type === "choiceDoom") choiceOfDoom();
+    else if (type === "trapChain") trapChain();
+    else if (type === "backToTrap") moveBack(6);
+}
+
+/* LUCKY SIX */
+
+function luckySix(destinationAmount) {
+    openEvent(
+        "LUCKY SIX!",
+        "Roll the die. You need EXACTLY 6 to move forward " +
+        destinationAmount + " spaces!",
+        [{
+            text: "ROLL!",
+            action: function() {
+                const result = randomNumber(1, 6);
+                closeEvent();
+
+                if (result === 6) {
+                    positions[currentPlayer] += destinationAmount;
+
+                    document.getElementById("eventLog").textContent =
+                        "YOU ROLLED A 6! +" + destinationAmount + " SPACES!";
+                } else {
+                    document.getElementById("eventLog").textContent =
+                        "YOU ROLLED " + result + ". BETTER LUCK NEXT TIME!";
+                }
+
+                updateTokens();
+
+                if (positions[currentPlayer] >= 100) {
+                    showVictory(currentPlayer);
+                } else {
+                    finishMove();
+                }
+            }
+        }]
+    );
+}
+
+/* BOUNCING TRAP */
+
+async function bounceTrap() {
+    openEvent(
+        "THE BOUNCING TRAP!",
+        "You bounce forward 6 spaces, then backwards 6 spaces. This happens 10 times!",
+        [{
+            text: "OH NO!",
+            action: async function() {
+                closeEvent();
+
+                for (let count = 1; count <= 10; count++) {
+                    positions[currentPlayer] += 6;
+                    updateTokens();
+
+                    document.getElementById("eventLog").textContent =
+                        "BOUNCE " + count + ": FORWARD!";
+
+                    await wait(350);
+
+                    if (count === 10) break;
+
+                    positions[currentPlayer] -= 6;
+                    updateTokens();
+
+                    document.getElementById("eventLog").textContent =
+                        "BOUNCE " + count + ": BACKWARDS!";
+
+                    await wait(350);
+                }
+
+                document.getElementById("eventLog").textContent =
+                    "THE BOUNCING TRAP IS OVER!";
+
+                updateTokens();
+
+                if (positions[currentPlayer] >= 100) {
+                    showVictory(currentPlayer);
+                } else {
+                    finishMove();
+                }
+            }
+        }]
+    );
+}
+
+/* GAMBLE TIME */
+
+function gambleTime() {
+    openEvent(
+        "GAMBLE TIME!",
+        "ONE ATTEMPT ONLY! Roll the dice and see what happens!",
+        [{
+            text: "ROLL!",
+            action: function() {
+                const result = randomNumber(1, 6);
+                closeEvent();
+
+                if (result <= 2) {
+                    positions[currentPlayer] =
+                        Math.max(0, positions[currentPlayer] - 3);
+
+                    document.getElementById("eventLog").textContent =
+                        "GAMBLE TIME! YOU LOST 3 SPACES!";
+                } else if (result === 3) {
+                    document.getElementById("eventLog").textContent =
+                        "GAMBLE TIME! NOTHING HAPPENED!";
+                } else {
+                    positions[currentPlayer] += 5;
+
+                    document.getElementById("eventLog").textContent =
+                        "GAMBLE TIME! YOU WON 5 SPACES!";
+                }
+
+                updateTokens();
+
+                if (positions[currentPlayer] >= 100) {
+                    showVictory(currentPlayer);
+                } else {
+                    finishMove();
+                }
+            }
+        }]
+    );
+}
+/* TRUTH OR DARE */
+
+function truthOrDare() {
+    openEvent(
+        "TRUTH OR DARE!",
+        "Choose carefully!",
+        [
+            {
+                text: "TRUTH",
+                action: function() {
+                    closeEvent();
+                    moveBack(6);
+                }
+            },
+            {
+                text: "DARE",
+                action: function() {
+                    closeEvent();
+                    positions[currentPlayer] += 6;
+
+                    document.getElementById("eventLog").textContent =
+                        "YOU CHOSE DARE! +6 SPACES!";
+
+                    updateTokens();
+
+                    if (positions[currentPlayer] >= 100) {
+                        showVictory(currentPlayer);
+                    } else {
+                        finishMove();
+                    }
+                }
+            }
+        ]
+    );
+}
+
+/* MOVE BACKWARDS */
+
+function moveBack(amount) {
+    positions[currentPlayer] =
+        Math.max(0, positions[currentPlayer] - amount);
+
+    closeEvent();
+
+    document.getElementById("eventLog").textContent =
+        playerNames[currentPlayer] + " moved backwards " + amount + " spaces!";
+
+    updateTokens();
+    finishMove();
+}
+
+/* CHOICE OF DOOM */
+
+function choiceOfDoom() {
+    openEvent(
+        "CHOICE OF DOOM!",
+        "Choose your punishment. Go back 20 or 35 spaces!",
+        [
+            { text: "-20", action: function() { moveBack(20); } },
+            { text: "-35", action: function() { moveBack(35); } }
+        ]
+    );
+}
+
+/* TRAP CHAIN */
+
+function trapChain() {
+    openEvent(
+        "THE TRAP CHAIN!",
+        "You've been caught! You're sent backwards 2 spaces, then another trap sends you backwards 23 spaces!",
+        [{
+            text: "HELP!",
+            action: function() {
+                closeEvent();
+
+                positions[currentPlayer] =
+                    Math.max(0, positions[currentPlayer] - 25);
+
+                updateTokens();
+
+                document.getElementById("eventLog").textContent =
+                    "THE TRAP CHAIN SENT YOU BACK 25 SPACES!";
+
+                finishMove();
+            }
+        }]
+    );
+}
+
+/* ABILITY BUTTONS */
+
+function updateAbilityButtons() {
+    const container = document.getElementById("abilityButtons");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    // Ka-Ching! is available to its owner during their turn, once per match.
+    if (
+        !gameOver &&
+        !moving &&
+        kaChingItems[currentPlayer] &&
+        !kaChingUsed[currentPlayer]
+    ) {
+        const button = document.createElement("button");
+        button.textContent = playerNames[currentPlayer] + ": USE KA-CHING!";
+        button.onclick = function() {
+            useKaChing(currentPlayer);
+        };
+        container.appendChild(button);
+    }
+
+    updateGetOutButton();
+}
+
+function useKaChing(player) {
+    if (
+        gameOver || moving ||
+        player !== currentPlayer ||
+        kaChingUsed[player] ||
+        !kaChingItems[player]
+    ) return;
+
+    const opponent = player === "player1" ? "player2" : "player1";
+    const playerDice = Math.max(0, Number(localStorage.getItem(player + "Dice")) || 0);
+    const opponentDice = Math.max(0, Number(localStorage.getItem(opponent + "Dice")) || 0);
+
+    if (opponentDice <= 0) {
+        alert("Your opponent has no dice to take!");
+        return;
+    }
+
+    if (!confirm(
+        "KA-CHING!\n\nTake all " + opponentDice +
+        " dice from " + playerNames[opponent] + "?\n\n" +
+        "You will have " + (playerDice + opponentDice) + " dice.\n" +
+        "This can only be used once per match!"
+    )) return;
+
+    localStorage.setItem(player + "Dice", String(playerDice + opponentDice));
+    localStorage.setItem(opponent + "Dice", "0");
+    kaChingUsed[player] = true;
+
+    document.getElementById("eventLog").textContent =
+        playerNames[player] + " used KA-CHING! They took " +
+        opponentDice + " dice from " + playerNames[opponent] + "!";
+
+    updateAbilityButtons();
+}
+
+/* GET OUT! */
+
+function updateGetOutButton() {
+    const container = document.getElementById("abilityButtons");
+
+    if (!container) return;
+
+    container.querySelectorAll(".getOutButton").forEach(button => {
+        button.remove();
+    });
+
+    if (gameOver || moving) return;
+
+    for (const owner of ["player1", "player2"]) {
+        const opponent =
+            owner === "player1" ? "player2" : "player1";
+
+        if (
+            getOutItems[owner] &&
+            !getOutUsed[owner] &&
+            positions[owner] > 0 &&
+            positions[owner] === positions[opponent]
+        ) {
+            const button = document.createElement("button");
+
+            button.className = "getOutButton";
+            button.textContent = playerNames[owner] + ": USE GET OUT!";
+
+            button.onclick = function() {
+                if (gameOver || getOutUsed[owner]) return;
+
+                positions[opponent] =
+                    Math.max(0, positions[opponent] - 2);
+
+                getOutUsed[owner] = true;
+
+                document.getElementById("eventLog").textContent =
+                    playerNames[owner] + " used GET OUT! " +
+                    playerNames[opponent] + " was sent back 2 spaces!";
+
+                updateTokens();
+                updateGetOutButton();
+            };
+
+            container.appendChild(button);
+        }
+    }
+}
+
+/* DEVELOPER MODE TEST CONTROLS */
+
+function devTeleport(player) {
+    if (!isDeveloperMode) return;
+
+    const input = document.getElementById("devTeleportNumber");
+    const destination = Number(input.value);
+
+    if (
+        !Number.isInteger(destination) ||
+        destination < 1 ||
+        destination > 100
+    ) {
+        alert("Enter a whole number from 1 to 100!");
+        return;
+    }
+
+    positions[player] = destination;
+    updateTokens();
+
+    document.getElementById("eventLog").textContent =
+        playerNames[player] + " teleported to square " + destination + ".";
+}
+
+function devTarget() {
+    return document.getElementById("devTargetPlayer").value;
+}
+
+async function devMove(player, amount, message) {
+    if (moving) return;
+
+    moving = true;
+
+    for (let i = 0; i < amount; i++) {
+        positions[player] = Math.min(100, positions[player] + 1);
+        updateTokens(player);
+
+        document.getElementById("eventLog").textContent =
+            message + " " + positions[player];
+
+        if (positions[player] >= 100) break;
+
+        await wait(180);
+    }
+
+    moving = false;
+    updateTokens();
+}
+async function devTestAbility(type) {
+    if (!isDeveloperMode || moving) return;
+
+    const player = devTarget();
+    const opponent = player === "player1" ? "player2" : "player1";
+
+    if (type === "extra") {
+        extraItems[player] = true;
+
+        await devMove(player, 4, playerNames[player] + " testing EXTRA!");
+
+        document.getElementById("eventLog").textContent =
+            playerNames[player] + " completed the EXTRA! test (+4 spaces).";
+
+        return;
+    }
+
+    if (type === "safe") {
+        safeItems[player] = true;
+
+        let head = Object.keys(snakes).map(Number)[0];
+
+        if (!head) {
+            head = 60;
+            snakes[head] = 35;
+        }
+
+        positions[player] = head;
+        updateTokens();
+
+        document.getElementById("eventLog").textContent =
+            playerNames[player] + " landed on snake " + head +
+            " and SSSafe! protected them.";
+
+        return;
+    }
+
+    if (type === "nope") {
+        nopeItems[player] = true;
+
+        const square = Number(Object.keys(minigames)[0]) || 45;
+
+        if (!minigames[square]) minigames[square] = "gamble";
+
+        positions[player] = square;
+        updateTokens();
+
+        if (
+            minigamesSkipped[player] < 2 &&
+            confirm("NOPE! test: skip this minigame?")
+        ) {
+            minigamesSkipped[player]++;
+
+            document.getElementById("eventLog").textContent =
+                playerNames[player] + " used NOPE! and skipped the minigame. " +
+                "Skips used: " + minigamesSkipped[player] + "/2.";
+        } else {
+            document.getElementById("eventLog").textContent =
+                "NOPE! is equipped for " + playerNames[player] + ".";
+        }
+
+        return;
+    }
+
+    if (type === "getout") {
+        getOutItems[player] = true;
+        getOutUsed[player] = false;
+
+        const sharedSquare =
+            Math.max(1, positions[player], positions[opponent], 25);
+
+        positions[player] = sharedSquare;
+        positions[opponent] = sharedSquare;
+
+        updateTokens();
+
+        document.getElementById("eventLog").textContent =
+            "GET OUT! is ready. Press the new GET OUT button to send " +
+            playerNames[opponent] + " back 2 spaces.";
+
+        return;
+    }
+
+    if (type === "poof") {
+        poofItems[player] = true;
+        poofUsed[player] = false;
+        positions[opponent] = Math.max(1, positions[player] + 1);
+        updateTokens();
+
+        document.getElementById("eventLog").textContent =
+            "POOF! Test ready. Move " + playerNames[opponent] +
+            " onto the square next to " + playerNames[player] + ".";
+
+        return;
+    }
+
+    if (type === "waa") {
+        waaItems[player] = true;
+
+        document.getElementById("eventLog").textContent =
+            "WAA! equipped for " + playerNames[player] +
+            ". The opponent's next rolls lose 3 spaces.";
+
+        return;
+    }
+
+    if (type === "ohyeah") {
+        ohYeahItems[player] = true;
+
+        document.getElementById("eventLog").textContent =
+            "OH YEAH activated for " + playerNames[player] +
+            ". Their rolls are doubled for this match.";
+
+        return;
+    }
+
+    if (type === "god") {
+        practicalGodItems[player] = true;
+        localStorage.setItem(player + "PracticallyGodMatches", "2");
+
+        document.getElementById("eventLog").textContent =
+            "PRACTICALLY GOD activated for " + playerNames[player] +
+            " (2 matches).";
+
+        return;
+    }
+
+    if (type === "snake") {
+        let head = Object.keys(snakes).map(Number)[0];
+
+        if (!head) {
+            head = 60;
+            snakes[head] = 35;
+        }
+
+        positions[player] = head;
+        updateTokens();
+
+        if (safeItems[player]) {
+            document.getElementById("eventLog").textContent =
+                playerNames[player] + " reached a snake, but SSSafe! blocked it.";
+        } else {
+            positions[player] = snakes[head];
+            updateTokens();
+
+            document.getElementById("eventLog").textContent =
+                playerNames[player] + " was bitten! " +
+                head + " → " + positions[player] + ".";
+        }
+
+        return;
+    }
+
+    if (type === "ladder") {
+        let bottom = Object.keys(ladders).map(Number)[0];
+
+        if (!bottom) {
+            bottom = 20;
+            ladders[bottom] = 55;
+        }
+
+        positions[player] = bottom;
+        updateTokens();
+
+        positions[player] = ladders[bottom];
+        updateTokens();
+
+        document.getElementById("eventLog").textContent =
+            playerNames[player] + " climbed a ladder! " +
+            bottom + " → " + positions[player] + ".";
+    }
+}
+
+/* FINISH MOVE */
+
+function finishMove() {
+    closeEvent();
+
+    if (gameOver) return;
+
+    if (positions[currentPlayer] >= 100) {
+        showVictory(currentPlayer);
+        return;
+    }
+
+    if (lastRoll === 6) {
+        lastRoll = 0;
+
+        document.getElementById("eventLog").textContent =
+            playerNames[currentPlayer] + " rolled a 6! EXTRA TURN!";
+
+        updateTurn();
+        rollButton.disabled = false;
+        return;
+    }
+
+    lastRoll = 0;
+    nextTurn();
+    rollButton.disabled = false;
+}
+
+/* VICTORY */
+
+function showVictory(player) {
+    // Developer Mode never awards dice or plays victory music.
+    if (isDeveloperMode) {
+        document.getElementById("eventLog").textContent =
+            playerNames[player] +
+            " reached square 100 in the developer sandbox!";
+        return;
+    }
+
+    // Prevent duplicate rewards if this function is called more than once.
+    if (gameOver) return;
+
+    gameOver = true;
+    moving = false;
+    spinning = false;
+    rollButton.disabled = true;
+
+    // Practically God lasts for exactly two completed matches.
+    for (const owner of ["player1", "player2"]) {
+        const key = owner + "PracticallyGodMatches";
+        const remaining = Number(localStorage.getItem(key) || 0);
+
+        if (remaining > 0) {
+            localStorage.setItem(key, String(Math.max(0, remaining - 1)));
+        }
+    }
+
+    // Award 10 dice to the winner.
+    const diceKey = player + "Dice";
+    const currentDice = Number(localStorage.getItem(diceKey)) || 0;
+
+    localStorage.setItem(diceKey, currentDice + 10);
+
+    document.getElementById("winnerText").textContent =
+        playerNames[player] + " WINS!";
+
+    document.getElementById("victory").style.display = "flex";
+
+    document.getElementById("eventLog").textContent =
+        playerNames[player] + " WINS THE GAME! +10 DICE!";
+
+    // Stop gameplay music.
+    const gameMusic = document.getElementById("gameMusic");
+    gameMusic.pause();
+
+    // Play victory music.
+    const victoryMusic = document.getElementById("victoryMusic");
+
+    const savedVolume = localStorage.getItem("gmadMusicVolume");
+    victoryMusic.volume =
+        savedVolume === null ? 0.4 : Number(savedVolume);
+            victoryMusic.currentTime = 0;
+
+    victoryMusic.play().catch(function() {
+        console.log("Victory music is waiting for interaction.");
+    });
+}
+
+function backToShop() {
+    window.location.href = "shop.html";
+}
+
+/* RESET MATCH-LENGTH ITEM EFFECTS */
+
+function resetMatchItems() {
+    // Re-read permanent purchases. Do not erase player inventory.
+    safeItems = {
+        player1: hasItem("player1", "SSSafe!"),
+        player2: hasItem("player2", "SSSafe!")
+    };
+
+    nopeItems = {
+        player1: hasItem("player1", "NOPE!"),
+        player2: hasItem("player2", "NOPE!")
+    };
+
+    getOutItems = {
+        player1: hasItem("player1", "GET OUT!"),
+        player2: hasItem("player2", "GET OUT!")
+    };
+
+    extraItems = {
+        player1: hasItem("player1", "EXTRA!"),
+        player2: hasItem("player2", "EXTRA!")
+    };
+
+    vroomItems = {
+        player1: hasItem("player1", "VROOM!"),
+        player2: hasItem("player2", "VROOM!")
+    };
+
+    kaChingItems = {
+        player1: hasItem("player1", "Ka-Ching!"),
+        player2: hasItem("player2", "Ka-Ching!")
+    };
+
+    poofItems = {
+        player1: hasItem("player1", "POOF!"),
+        player2: hasItem("player2", "POOF!")
+    };
+
+    waaItems = {
+        player1: hasItem("player1", "WAA!"),
+        player2: hasItem("player2", "WAA!")
+    };
+
+    ohYeahItems = {
+        player1: hasItem("player1", "Oh Yeah"),
+        player2: hasItem("player2", "Oh Yeah")
+    };
+
+    // Initialize Practically God to two matches only once.
+    practicalGodItems = {};
+
+    for (const player of ["player1", "player2"]) {
+        const key = player + "PracticallyGodMatches";
+
+        if (
+            hasItem(player, "Practically God") &&
+            localStorage.getItem(key) === null
+        ) {
+            localStorage.setItem(key, "2");
+        }
+
+        practicalGodItems[player] =
+            hasItem(player, "Practically God") &&
+            Number(localStorage.getItem(key) || 0) > 0;
+    }
+
+    // Per-match usage counters reset.
+    vroomUsed = { player1: false, player2: false };
+    kaChingUsed = { player1: false, player2: false };
+    getOutUsed = { player1: false, player2: false };
+    poofUsed = { player1: false, player2: false };
+    minigamesSkipped = { player1: 0, player2: 0 };
+}
+
+/* REMATCH */
+
+function rematch() {
+    // Stop and reset victory music.
+    const victoryMusic = document.getElementById("victoryMusic");
+    victoryMusic.pause();
+    victoryMusic.currentTime = 0;
+
+    positions.player1 = 0;
+    positions.player2 = 0;
+
+    currentPlayer = "player1";
+    gameOver = false;
+    spinning = false;
+    moving = false;
+    lastRoll = 0;
+
+    resetMatchItems();
+
+    document.getElementById("victory").style.display = "none";
+    document.getElementById("rollResult").textContent = "READY?";
+
+    rollButton.disabled = false;
+
+    generateEvents();
+    drawBoard();
+    updateTurn();
+
+    document.getElementById("eventLog").textContent =
+        "NEW MATCH! GOOD LUCK!";
+
+    // Restart gameplay music after a normal match.
+    if (!isDeveloperMode) {
+        const gameMusic = document.getElementById("gameMusic");
+
+        const savedVolume = localStorage.getItem("gmadMusicVolume");
+        gameMusic.volume =
+            savedVolume === null ? 0.4 : Number(savedVolume);
+
+        gameMusic.play().catch(function() {
+            console.log("Gameplay music is waiting for interaction.");
+        });
+    }
+}
+
+/* START GAME */
+
+function startGame() {
+    resetMatchItems();
+    generateEvents();
+    drawBoard();
+    updateTurn();
+
+    const music = document.getElementById("gameMusic");
+
+    if (isDeveloperMode) {
+        music.pause();
+        music.currentTime = 0;
+
+        document.getElementById("status").textContent =
+            "DEVELOPER SANDBOX";
+
+        document.getElementById("eventLog").textContent =
+            "DEVELOPER MODE READY! Teleport players and test the abilities.";
+
+        updateGetOutButton();
+        return;
+    }
+
+    const savedVolume = localStorage.getItem("gmadMusicVolume");
+
+    music.volume =
+        savedVolume === null ? 0.4 : Number(savedVolume);
+
+    const gamePlaylist = [
+        "pulp-gadget.mp3",
+        "pulp-widget.mp3"
+    ];
+
+    let currentTrack = 0;
+
+    music.src = gamePlaylist[currentTrack];
+    music.load();
+
+    music.addEventListener("ended", function() {
+        currentTrack = (currentTrack + 1) % gamePlaylist.length;
+
+        music.src = gamePlaylist[currentTrack];
+        music.load();
+
+        music.play().catch(function() {
+            console.log("Next gameplay track is waiting for interaction.");
+        });
+    });
+
+    music.play().catch(function() {
+        console.log("Game music waiting for interaction.");
+    });
+
+    document.addEventListener("click", function() {
+        if (music.paused && !gameOver) {
+            music.play().catch(function() {});
+        }
+    }, { once: true });
+}
+
+startGame();
+
+</script>
+</body>
+</html>

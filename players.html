@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="fonts.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GMAD Players</title>
+    <link rel="stylesheet" href="players.css">
+    <script src="game.js" defer></script>
+    <script src="music.js" defer></script>
+</head>
+
+<body>
+
+    <h1>GMAD PLAYERS</h1>
+
+    <div class="players-container">
+
+        <div class="player-card">
+            <h2>PLAYER 1</h2>
+            <div class="dice-display">
+                Dice: <span id="player1Dice">0</span> 🎲
+            </div>
+
+            <h3>EQUIPPED ITEMS</h3>
+            <div id="player1Items" class="equipped-items"></div>
+        </div>
+
+        <div class="player-card">
+            <h2>PLAYER 2</h2>
+            <div class="dice-display">
+                Dice: <span id="player2Dice">0</span> 🎲
+            </div>
+
+            <h3>EQUIPPED ITEMS</h3>
+            <div id="player2Items" class="equipped-items"></div>
+        </div>
+
+    </div>
+<button onclick="clearAllPlayerData()" style="background-color: red; color: white;">
+    CLEAR ALL PLAYER DATA
+</button>
+    <button onclick="window.location.href='shop.html'">
+        BACK TO SHOP
+    </button>
+
+</body>
+</html>

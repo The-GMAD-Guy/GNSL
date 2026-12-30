@@ -1,0 +1,10 @@
+/* GMAD GLOBAL FONT FIX */
+
+* {
+    font-family:
+        "Comic Sans MS",
+        "Comic Sans",
+        "Chalkboard SE",
+        Arial,
+        sans-serif !important;
+}
